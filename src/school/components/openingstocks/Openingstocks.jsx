@@ -398,6 +398,7 @@ export default function Openingstocks() {
           (Number(r.quantity) * Number(r.purchase_price)).toFixed(2),
         ),
         remarks: r.remarks || "",
+        warehouse: form.warehouse,
       })),
     };
 

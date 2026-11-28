@@ -64,6 +64,14 @@ export default function InventoryReports() {
     Formik.resetForm();
   };
 
+  const showDateFields =
+    selectedReport &&
+    [
+      "purchaseinvoice-list-report",
+      "stockissue-list-report",
+      "inventorybalance-list-report",
+    ].includes(selectedReport.reportId);
+
   const handlePrint = async () => {
     setPrint(true);
 
@@ -149,21 +157,7 @@ export default function InventoryReports() {
         return;
       }
 
-      if (values.reportId == "other-report") {
-        if (!values.class) {
-          setDataError("Select the class");
-          setIsDataValid(false);
-          return;
-        }
-
-        if (!values.section) {
-          setDataError("Select the Section");
-          setIsDataValid(false);
-          return;
-        }
-      }
-
-      if (values.reportId == "other-report") {
+      if (values.reportId !== "warehouse-list-report") {
         if (!values.fromDate || !values.toDate) {
           setDataError("Select From Date and To Date");
           setIsDataValid(false);
@@ -172,14 +166,6 @@ export default function InventoryReports() {
 
         if (dayjs(values.fromDate).isAfter(dayjs(values.toDate))) {
           setDataError("From Date cannot be after To Date");
-          setIsDataValid(false);
-          return;
-        }
-      }
-
-      if (values.reportId == "other-report") {
-        if (!values.student) {
-          setDataError("Select the Warehouse");
           setIsDataValid(false);
           return;
         }
@@ -327,6 +313,9 @@ export default function InventoryReports() {
                     getOptionLabel={(option) => option.reportName}
                     value={selectedReport}
                     onChange={(event, newValue) => {
+                      setDataError("");
+                      setIsDataValid(true);
+
                       setSelectedReport(newValue);
 
                       Formik.setFieldValue(
@@ -497,53 +486,38 @@ export default function InventoryReports() {
                   )}
 
                 {/* From Date */}
-                {selectedReport &&
-                  selectedReport.reportId === "other-report" && (
-                    <Box>
-                      <TextField
-                        label="From Date"
-                        type="date"
-                        fullWidth
-                        InputLabelProps={{ shrink: true }}
-                        value={Formik.values.fromDate}
-                        onChange={(e) => {
-                          Formik.setFieldValue("fromDate", e.target.value);
-                          setFromDate(e.target.value);
-                        }}
-                        error={
-                          Formik.touched.fromDate &&
-                          Boolean(Formik.errors.fromDate)
-                        }
-                        helperText={
-                          Formik.touched.fromDate && Formik.errors.fromDate
-                        }
-                      />
-                    </Box>
-                  )}
+                {showDateFields && (
+                  <Box>
+                    <TextField
+                      label="From Date"
+                      type="date"
+                      fullWidth
+                      InputLabelProps={{ shrink: true }}
+                      value={Formik.values.fromDate}
+                      onChange={(e) => {
+                        Formik.setFieldValue("fromDate", e.target.value);
+                        setFromDate(e.target.value);
+                      }}
+                    />
+                  </Box>
+                )}
 
                 {/* To Date */}
-                {selectedReport &&
-                  selectedReport.reportId === "other-report" && (
-                    <Box>
-                      <TextField
-                        label="To Date"
-                        type="date"
-                        fullWidth
-                        InputLabelProps={{ shrink: true }}
-                        value={Formik.values.toDate}
-                        onChange={(e) => {
-                          Formik.setFieldValue("toDate", e.target.value);
-                          setToDate(e.target.value);
-                        }}
-                        error={
-                          Formik.touched.toDate && Boolean(Formik.errors.toDate)
-                        }
-                        helperText={
-                          Formik.touched.toDate && Formik.errors.toDate
-                        }
-                      />
-                    </Box>
-                  )}
+                {showDateFields && (
+                  <Box>
+                    <TextField
+                      label="To Date"
+                      type="date"
+                      fullWidth
+                      InputLabelProps={{ shrink: true }}
+                      value={Formik.values.toDate}
+                      onChange={(e) => {
+                        Formik.setFieldValue("toDate", e.target.value);
+                        setToDate(e.target.value);
+                      }}
+                    />
+                  </Box>
+                )}
               </Box>
 
               <Box sx={{ marginTop: "10px" }} component={"div"}>
@@ -571,3 +545,5 @@ export default function InventoryReports() {
     </>
   );
 }
+
+

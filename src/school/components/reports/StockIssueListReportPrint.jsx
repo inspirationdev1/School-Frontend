@@ -66,6 +66,13 @@ export default function StockIssueListReportPrint() {
           paramsRpt.section = data?.section;
         }
 
+        if (data?.fromDate) {
+          paramsRpt.fromDate = data?.fromDate;
+        }
+        if (data?.toDate) {
+          paramsRpt.toDate = data?.toDate;
+        }
+
         paramsRpt.requesttype = "PDF";
 
         const response = await axios.post(

@@ -38,6 +38,7 @@ export default function InventoryBalanceListReportPrint() {
 
   const [message, setMessage] = useState("");
   const [type, setType] = useState("succeess");
+  const [excelLoading, setExcelLoading] = useState(false);
 
   const resetMessage = () => {
     setMessage("");
@@ -66,6 +67,12 @@ export default function InventoryBalanceListReportPrint() {
           paramsRpt.section = data?.section;
         }
 
+        if (data?.fromDate) {
+          paramsRpt.fromDate = data?.fromDate;
+        }
+        if (data?.toDate) {
+          paramsRpt.toDate = data?.toDate;
+        }
         paramsRpt.requesttype = "PDF";
 
         const response = await axios.post(
@@ -95,51 +102,96 @@ export default function InventoryBalanceListReportPrint() {
   };
 
   const downloadReportExcel = async () => {
-    let paramsRpt = {};
+    try {
+      setExcelLoading(true);
 
-    if (selectedClass) {
-      paramsRpt.class = selectedClass;
-    }
-    if (selectedSection) {
-      paramsRpt.section = selectedSection;
-    }
+      const params = new URLSearchParams(window.location.search);
+      const dataParam = params.get("data");
 
-    paramsRpt.requesttype = "EXL";
-    const reportResponse = await axios.post(
-      `${baseUrl}/schoolreports/inventorybalance-list-print`,
-      {}, // ✅ empty body
-      {
-        params: paramsRpt, // ✅ goes to req.query
-      },
-    );
-    console.log("reportResponse", reportResponse.data.data);
+      let data = {};
 
-    if (reportResponse.data.data.length === 0) {
-      setMessage("No Data Found");
+      if (dataParam) {
+        data = JSON.parse(decodeURIComponent(dataParam));
+      }
+
+      let paramsRpt = {};
+
+      if (data?.class) {
+        paramsRpt.class = data.class;
+      }
+
+      if (data?.section) {
+        paramsRpt.section = data.section;
+      }
+
+      if (data?.fromDate) {
+        paramsRpt.fromDate = data.fromDate;
+      }
+
+      if (data?.toDate) {
+        paramsRpt.toDate = data.toDate;
+      }
+
+      paramsRpt.requesttype = "EXL";
+
+      const reportResponse = await axios.post(
+        `${baseUrl}/schoolreports/inventorybalance-list-print`,
+        {},
+        {
+          params: paramsRpt,
+        },
+      );
+
+      console.log("Excel API Response:", reportResponse.data);
+
+      const reportData = reportResponse?.data?.data || [];
+
+      if (!Array.isArray(reportData) || reportData.length === 0) {
+        setMessage("No Data Found");
+        setType("error");
+        return;
+      }
+
+      const sheetData = [
+        [
+          "Item Name",
+          "Item Code",
+          "Opening Balance",
+          "Purchase",
+          "Stock Issue",
+          "Balance",
+        ],
+      ];
+
+      reportData.forEach((row) => {
+        sheetData.push([
+          row?.name || "",
+          row?.code || "",
+          Number(row?.openingbalance) || 0,
+          Number(row?.purchase) || 0,
+          Number(row?.stockissue) || 0,
+          Number(row?.balance) || 0,
+        ]);
+      });
+
+      const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+
+      const workbook = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, "InventoryBalanceList");
+
+      XLSX.writeFile(
+        workbook,
+        `InventoryBalanceList_${dayjs().format("YYYY-MM-DD_HH-mm-ss")}.xlsx`,
+      );
+    } catch (error) {
+      console.error("Excel Download Error:", error);
+
+      setMessage("Unable to download Excel report");
       setType("error");
-      setLoading(false);
-      return;
+    } finally {
+      setExcelLoading(false);
     }
-    // 1️⃣ Prepare Header
-
-    const sheetData = [];
-    sheetData.push(["Item Name", "Item Code"]);
-
-    // 📥 Data Rows
-    reportResponse.data.data.forEach((row) => {
-      sheetData.push([row?.name, row?.code]);
-    });
-
-    // 3️⃣ Create worksheet
-    const worksheet = XLSX.utils.json_to_sheet(sheetData);
-
-    // 4️⃣ Create workbook
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "InventoryBalancelist");
-
-    const date = new Date();
-    // 5️⃣ Download
-    XLSX.writeFile(workbook, `Warehouselist_${date}.xlsx`);
   };
 
   if (loading) {
@@ -174,7 +226,7 @@ export default function InventoryBalanceListReportPrint() {
               onClick={() => {
                 const link = document.createElement("a");
                 link.href = pdfUrl;
-                link.download = "Warehouselist.pdf";
+                link.download = "InventoryBalancelist.pdf";
                 link.click();
               }}
               className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300"
@@ -183,10 +235,12 @@ export default function InventoryBalanceListReportPrint() {
             </button>
 
             <button
-              className="flex items-center bg-green-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300"
+              type="button"
+              className="flex items-center bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition duration-300"
               onClick={downloadReportExcel}
+              disabled={excelLoading}
             >
-              Download Excel
+              {excelLoading ? "Generating Excel..." : "Download Excel"}
             </button>
           </div>
         )}

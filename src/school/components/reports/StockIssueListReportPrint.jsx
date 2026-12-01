@@ -1,157 +1,237 @@
-import {
-  Page,
-  Text,
-  View,
-  Document,
-  PDFViewer,
-  PDFDownloadLink,
-  Image,
-  StyleSheet,
-} from "@react-pdf/renderer";
-import { Table, TD, TH, TR } from "@ag-media/react-pdf-table";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Typography } from "@mui/material";
 import axios from "axios";
-import moment from "moment";
-import { baseUrl, frontendUrl, formatAmount } from "../../../environment";
-import { useState, useEffect, Fragment } from "react";
 import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
-import dayjs from "dayjs";
 import CustomizedSnackbars from "../../../basic utility components/CustomizedSnackbars";
+import { baseUrl } from "../../../environment";
 
 export default function StockIssueListReportPrint() {
   const [loading, setLoading] = useState(true);
-  const [printData, setPrintData] = useState([]);
   const [pdfUrl, setPdfUrl] = useState(null);
-
-  const [reportHeader, setReportHeader] = useState({});
-  const [rows, setRows] = useState([]);
-  const [date, setDate] = useState(new dayjs(Date()).format("YYYY-MM-DD"));
+  const [reportParams, setReportParams] = useState({});
+  const [message, setMessage] = useState("");
+  const [type, setType] = useState("success");
 
   const [searchParams] = useSearchParams();
-
-  const [selectedClass, setSelectedClass] = useState(null);
-  const [selectedSection, setSelectedSection] = useState(null);
-
-  const [isDataFound, setIsDataFound] = useState(false);
-
-  const [message, setMessage] = useState("");
-  const [type, setType] = useState("succeess");
 
   const resetMessage = () => {
     setMessage("");
   };
 
+  // ==========================================
+  // FETCH STOCK ISSUE LIST PDF
+  // ==========================================
+
   useEffect(() => {
-    fetchReportData();
-  }, []);
+    let objectUrl = null;
+    let isMounted = true;
 
-  const fetchReportData = async () => {
-    try {
-      const params = new URLSearchParams(window.location.search);
+    const fetchReportData = async () => {
+      try {
+        setLoading(true);
 
-      const dataParam = params.get("data");
+        const dataParam = searchParams.get("data");
 
-      if (dataParam) {
-        const data = JSON.parse(decodeURIComponent(dataParam));
-
-        let paramsRpt = {};
-        setSelectedClass(data?.class);
-        if (data?.class) {
-          paramsRpt.class = data?.class;
-        }
-        setSelectedSection(data?.section);
-        if (data?.section) {
-          paramsRpt.section = data?.section;
+        if (!dataParam) {
+          throw new Error("Report parameters not found in URL.");
         }
 
-        if (data?.fromDate) {
-          paramsRpt.fromDate = data?.fromDate;
-        }
-        if (data?.toDate) {
-          paramsRpt.toDate = data?.toDate;
+        // URLSearchParams already decodes the parameter.
+        const data = JSON.parse(dataParam);
+
+        if (!data || typeof data !== "object") {
+          throw new Error("Invalid report parameters.");
         }
 
-        paramsRpt.requesttype = "PDF";
+        // Pass all report filters received from InventoryReports.
+        const paramsRpt = {
+          ...data,
+          requesttype: "PDF",
+        };
+
+        // Save parameters for Excel download.
+        if (isMounted) {
+          setReportParams(data);
+        }
 
         const response = await axios.post(
           `${baseUrl}/schoolreports/stockissue-list-print`,
-          {}, // body (empty or your params)
+          {},
           {
-            params: paramsRpt, // ✅ query params
-            responseType: "blob", // ✅ CORRECT PLACE
+            params: paramsRpt,
+            responseType: "blob",
           },
         );
 
-        const blob = new Blob([response.data], {
-          type: "application/pdf",
-        });
+        const blob = response.data;
 
-        setIsDataFound(true);
-        const url = URL.createObjectURL(blob);
+        if (!(blob instanceof Blob) || blob.size === 0) {
+          throw new Error("The server returned an empty PDF.");
+        }
 
-        setPdfUrl(url); // ✅ show in page
-        setLoading(false);
+        // Verify that the server actually returned a PDF.
+        const signature = await blob.slice(0, 5).text();
+
+        if (signature !== "%PDF-") {
+          const errorText = await blob.text();
+
+          let errorMessage = "The server did not return a valid PDF.";
+
+          try {
+            const errorData = JSON.parse(errorText);
+            errorMessage = errorData.message || errorData.error || errorMessage;
+          } catch {
+            if (errorText) {
+              errorMessage = errorText.substring(0, 300);
+            }
+          }
+
+          throw new Error(errorMessage);
+        }
+
+        objectUrl = URL.createObjectURL(blob);
+
+        if (isMounted) {
+          setPdfUrl(objectUrl);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error(
+          "Stock Issue List PDF Error:",
+          error.response || error,
+        );
+
+        if (isMounted) {
+          setLoading(false);
+          setPdfUrl(null);
+          setMessage(
+            error.message || "Unable to generate Stock Issue Report.",
+          );
+          setType("error");
+        }
       }
-    } catch (error) {
-      console.log(error);
-      setLoading(false);
-      setIsDataFound(false);
-    }
+    };
+
+    fetchReportData();
+
+    return () => {
+      isMounted = false;
+
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [searchParams]);
+
+  // ==========================================
+  // DOWNLOAD PDF
+  // ==========================================
+
+  const downloadPDF = () => {
+    if (!pdfUrl) return;
+
+    const link = document.createElement("a");
+    link.href = pdfUrl;
+    link.download = "StockIssueListReport.pdf";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
+
+  // ==========================================
+  // DOWNLOAD EXCEL
+  // ==========================================
 
   const downloadReportExcel = async () => {
-    let paramsRpt = {};
+    try {
+      setLoading(true);
 
-    if (selectedClass) {
-      paramsRpt.class = selectedClass;
-    }
-    if (selectedSection) {
-      paramsRpt.section = selectedSection;
-    }
+      const paramsRpt = {
+        ...reportParams,
+        requesttype: "EXL",
+      };
 
-    paramsRpt.requesttype = "EXL";
-    const reportResponse = await axios.post(
-      `${baseUrl}/schoolreports/stockissue-list-print`,
-      {}, // ✅ empty body
-      {
-        params: paramsRpt, // ✅ goes to req.query
-      },
-    );
-    console.log("reportResponse", reportResponse.data.data);
+      const reportResponse = await axios.post(
+        `${baseUrl}/schoolreports/stockissue-list-print`,
+        {},
+        {
+          params: paramsRpt,
+        },
+      );
 
-    if (reportResponse.data.data.length === 0) {
-      setMessage("No Data Found");
+      console.log("Stock Issue Excel Response:", reportResponse.data);
+
+      const reportData = reportResponse.data?.data;
+
+      if (!Array.isArray(reportData) || reportData.length === 0) {
+        setMessage("No Stock Issue Data Found.");
+        setType("error");
+        return;
+      }
+
+      // Prepare Excel data.
+      const sheetData = [
+        ["Stock Issue Code", "Stock Issue Date", "Net Amount"],
+      ];
+
+      reportData.forEach((row) => {
+        sheetData.push([
+          row?.siCode || "",
+          row?.issueDate || "",
+          row?.netAmount || "",
+        ]);
+      });
+
+      // Create worksheet.
+      const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+
+      // Set column widths.
+      worksheet["!cols"] = [{ wch: 25 }, { wch: 25 }];
+
+      // Create workbook.
+      const workbook = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, "StockIssueList");
+
+      // Download Excel.
+      const date = new Date().toISOString().slice(0, 10);
+
+      XLSX.writeFile(workbook, `StockIssueList_${date}.xlsx`);
+    } catch (error) {
+      console.error("Stock Issue Excel Error:", error);
+
+      setMessage(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to download Excel report.",
+      );
+
       setType("error");
+    } finally {
       setLoading(false);
-      return;
     }
-    // 1️⃣ Prepare Header
-
-    const sheetData = [];
-    sheetData.push(["Stock Issue Code", "Stock Issue Date", "Gross Amount"]);
-
-    // 📥 Data Rows
-    reportResponse.data.data.forEach((row) => {
-      sheetData.push([row?.siCode, row?.issueDate, row?.grossAmount]);
-    });
-
-    // 3️⃣ Create worksheet
-    const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
-
-    // 4️⃣ Create workbook
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "StockIssuelist");
-
-    const date = new Date();
-    // 5️⃣ Download
-    XLSX.writeFile(workbook, `StockIssuelist_${date}.xlsx`);
   };
 
+  // ==========================================
+  // LOADING
+  // ==========================================
+
   if (loading) {
-    return <Typography>Loading...</Typography>;
+    return (
+      <div className="w-full flex justify-center items-center min-h-[300px]">
+        <Typography variant="h6">
+          Generating Stock Issue Report...
+        </Typography>
+      </div>
+    );
   }
+
+  // ==========================================
+  // MAIN UI
+  // ==========================================
+
   return (
     <>
       {message && (
@@ -161,37 +241,44 @@ export default function StockIssueListReportPrint() {
           message={message}
         />
       )}
+
       <div className="w-full max-w-none mx-0 my-2">
-        <div className="w-full h-[600px]">
+        {/* PDF VIEWER */}
+
+        <div className="w-full h-[calc(100vh-180px)] min-h-[500px]">
           {pdfUrl ? (
             <iframe
               src={`${pdfUrl}#zoom=page-width`}
+              title="Stock Issue List Report"
               width="100%"
               height="100%"
-              style={{ border: "none" }}
+              style={{
+                border: "none",
+              }}
             />
           ) : (
-            <Typography>Loading PDF...</Typography>
+            <div className="w-full h-full flex justify-center items-center">
+              <Typography color="error">
+                Stock Issue PDF could not be generated.
+              </Typography>
+            </div>
           )}
         </div>
 
+        {/* DOWNLOAD BUTTONS */}
+
         {pdfUrl && (
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-4 mb-4 flex justify-center gap-3">
             <button
-              onClick={() => {
-                const link = document.createElement("a");
-                link.href = pdfUrl;
-                link.download = "StockIssuelist.pdf";
-                link.click();
-              }}
-              className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300"
+              onClick={downloadPDF}
+              className="flex items-center bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700 transition duration-300"
             >
               Download PDF
             </button>
 
             <button
-              className="flex items-center bg-green-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300"
               onClick={downloadReportExcel}
+              className="flex items-center bg-green-600 text-white px-5 py-2 rounded-md hover:bg-green-700 transition duration-300"
             >
               Download Excel
             </button>

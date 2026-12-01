@@ -4,12 +4,6 @@ import {
   Paper,
   TextField,
   Typography,
-  TableBody,
-  TableCell,
-  TableRow,
-  TableHead,
-  Table,
-  TableContainer,
   Autocomplete,
   Alert,
 } from "@mui/material";
@@ -53,6 +47,11 @@ export default function InventoryReports() {
   const [selectedYear, setSelectedYear] = useState(null);
   const [fromDate, setFromDate] = useState(null);
   const [toDate, setToDate] = useState(null);
+  const [warehouses, setWarehouses] = useState([]);
+  const [selectedWarehouse, setSelectedWarehouse] = useState(null);
+
+  const [items, setItems] = useState([]);
+  const [selectedItem, setSelectedItem] = useState(null);
 
   const years = Array.from({ length: 10 }, (_, i) => {
     const year = new Date().getFullYear() - i;
@@ -72,6 +71,34 @@ export default function InventoryReports() {
       "inventorybalance-list-report",
     ].includes(selectedReport.reportId);
 
+  const showInventoryFilters =
+    selectedReport &&
+    [
+      "purchaseinvoice-list-report",
+      "stockissue-list-report",
+      "inventorybalance-list-report",
+    ].includes(selectedReport.reportId);
+
+  // Fetch Warehouse List
+  const fetchWarehouses = async () => {
+    try {
+      const response = await axios.get(`${baseUrl}/warehouse/fetch-all`);
+      setWarehouses(response.data.data);
+    } catch (error) {
+      console.error("Error fetching warehouses:", error);
+    }
+  };
+
+  // Fetch Item List
+  const fetchItems = async () => {
+    try {
+      const response = await axios.get(`${baseUrl}/item/fetch-all`);
+      setItems(response.data.data);
+    } catch (error) {
+      console.error("Error fetching items:", error);
+    }
+  };
+
   const handlePrint = async () => {
     setPrint(true);
 
@@ -86,11 +113,21 @@ export default function InventoryReports() {
     // if (selectedSection) {
     //   data.section = selectedSection._id;
     // }
+
     if (fromDate) {
       data.fromDate = fromDate;
     }
+
     if (toDate) {
       data.toDate = toDate;
+    }
+
+    if (selectedWarehouse) {
+      data.warehouse = selectedWarehouse._id;
+    }
+
+    if (selectedItem) {
+      data.item = selectedItem._id;
     }
 
     if (selectedYear) {
@@ -126,7 +163,8 @@ export default function InventoryReports() {
 
     setPrint(false);
   };
-  //   MESSAGE
+
+  // MESSAGE
   const [message, setMessage] = useState("");
   const [type, setType] = useState("succeess");
 
@@ -147,6 +185,7 @@ export default function InventoryReports() {
     toDate: "",
     year: "",
   };
+
   const Formik = useFormik({
     initialValues: initialValues,
     // validationSchema: schoolreportsSchema,
@@ -208,6 +247,7 @@ export default function InventoryReports() {
           reportName: "Inventory Balance-Report",
         },
       ];
+
       console.log("Report Names", reportsData);
       setReportNames(reportsData);
     } catch (error) {
@@ -224,6 +264,7 @@ export default function InventoryReports() {
       console.error("Error fetching classes:", error);
     }
   };
+
   const fetchSection = async () => {
     try {
       const sectionsData = await axios.get(`${baseUrl}/section/fetch-all`);
@@ -247,7 +288,8 @@ export default function InventoryReports() {
             section: selectedSection?._id,
           },
         },
-      ); // Fetch based on class
+      );
+
       setStudents(studentsResponse.data.data);
     } catch (error) {
       console.error("Error fetching students or checking attendance:", error);
@@ -258,7 +300,9 @@ export default function InventoryReports() {
     fetchReportNames();
     fetchClass();
     fetchSection();
-  }, [message]);
+    fetchWarehouses();
+    fetchItems();
+  }, []);
 
   useEffect(() => {
     fetchStudents();
@@ -283,6 +327,7 @@ export default function InventoryReports() {
             >
               Reports
             </Typography>
+
             <Box
               component="form"
               noValidate
@@ -299,8 +344,8 @@ export default function InventoryReports() {
                 sx={{
                   display: "grid",
                   gridTemplateColumns: {
-                    xs: "1fr", // mobile
-                    md: "1fr 1fr", // desktop → 2 columns
+                    xs: "1fr",
+                    md: "1fr 1fr",
                   },
                   gap: 2,
                   mt: 2,
@@ -388,6 +433,7 @@ export default function InventoryReports() {
                         value={selectedSection}
                         onChange={(event, newValue) => {
                           setSelectedSection(newValue);
+
                           Formik.setFieldValue(
                             "section",
                             newValue ? newValue._id : "",
@@ -485,6 +531,50 @@ export default function InventoryReports() {
                     </Box>
                   )}
 
+                {/* Warehouse */}
+                {showInventoryFilters && (
+                  <Box>
+                    <Autocomplete
+                      options={warehouses}
+                      getOptionLabel={(option) => option.warehouse_name || ""}
+                      value={selectedWarehouse}
+                      onChange={(event, newValue) => {
+                        setSelectedWarehouse(newValue);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Select Warehouse"
+                          placeholder="Search warehouse..."
+                          fullWidth
+                        />
+                      )}
+                    />
+                  </Box>
+                )}
+
+                {/* Item */}
+                {showInventoryFilters && (
+                  <Box>
+                    <Autocomplete
+                      options={items}
+                      getOptionLabel={(option) => option.name || ""}
+                      value={selectedItem}
+                      onChange={(event, newValue) => {
+                        setSelectedItem(newValue);
+                      }}
+                      renderInput={(params) => (
+                        <TextField
+                          {...params}
+                          label="Select Item"
+                          placeholder="Search item..."
+                          fullWidth
+                        />
+                      )}
+                    />
+                  </Box>
+                )}
+
                 {/* From Date */}
                 {showDateFields && (
                   <Box>
@@ -528,6 +618,7 @@ export default function InventoryReports() {
                 >
                   Submit
                 </Button>
+
                 {isEdit && (
                   <Button
                     sx={{ marginRight: "10px" }}
@@ -545,5 +636,3 @@ export default function InventoryReports() {
     </>
   );
 }
-
-

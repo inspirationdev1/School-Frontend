@@ -176,11 +176,12 @@ export default function MarksheetPrint() {
           <TH style={[styles.tableHeader, styles.textBold]}>
             <TD style={styles.td}>S.No</TD>
             <TD style={styles.td}>Student</TD>
-            <TD style={styles.td}>
-              <Text style={styles.rightText}>Marks Limit</Text>
-            </TD>
+
             <TD style={styles.td}>
               <Text style={styles.rightText}>Marks</Text>
+            </TD>
+            <TD style={styles.td}>
+              <Text style={styles.rightText}>Marks Limit</Text>
             </TD>
           </TH>
 
@@ -188,11 +189,12 @@ export default function MarksheetPrint() {
             <TR key={index}>
               <TD style={styles.td}>{index + 1}</TD>
               <TD style={styles.td}>{item.student.name}</TD>
-              <TD style={styles.td}>
-                <Text style={styles.rightText}>{item.marksLimit}</Text>
-              </TD>
+
               <TD style={styles.td}>
                 <Text style={styles.rightText}>{item.marks}</Text>
+              </TD>
+              <TD style={styles.td}>
+                <Text style={styles.rightText}>{item.marksLimit}</Text>
               </TD>
             </TR>
           ))}
@@ -206,8 +208,8 @@ export default function MarksheetPrint() {
     const rows = printMarksheet.marksheetDetails.map((item, index) => ({
       "S.No": index + 1,
       Student: item.student.name,
-      marksLimit: item.marksLimit,
       marks: item.marks,
+      marksLimit: item.marksLimit,
     }));
 
     // 3️⃣ Create worksheet

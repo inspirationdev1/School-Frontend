@@ -376,7 +376,7 @@ export default function EnquiryPrint() {
     return <Typography>Loading...</Typography>;
   }
   return (
-    <div className="max-w-2xl mx-auto my-10">
+    <div className="flex-1 w-full">
       <div className="w-full h-[500px]">
         {printData ? (
           <PDFViewer width="100%" height="100%">

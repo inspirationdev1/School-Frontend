@@ -21,16 +21,13 @@ import axios from "axios";
 import { baseUrl } from "../../../environment";
 import CustomizedSnackbars from "../../../basic utility components/CustomizedSnackbars";
 import { schoolreportsSchema } from "../../../yupSchema/schoolreportsSchema";
-import { AuthContext } from '../../../context/AuthContext';
+import { AuthContext } from "../../../context/AuthContext";
 
 export default function StaffReports() {
-
-
   const { authenticated, user } = useContext(AuthContext);
   console.log("user", user);
 
   const [loading, setLoading] = useState(true);
-
 
   const [reportNames, setReportNames] = useState([]);
   const [selectedReport, setSelectedReport] = useState(null);
@@ -38,19 +35,19 @@ export default function StaffReports() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
-  const [sections, setSection] = useState([])
+  const [sections, setSection] = useState([]);
   const [selectedSection, setSelectedSection] = useState(null);
-  const [teachers, setTeacher] = useState([])
+  const [teachers, setTeacher] = useState([]);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
-  const [subjects, setSubject] = useState([])
+  const [subjects, setSubject] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(null);
-  const [examinations, setExamination] = useState([])
+  const [examinations, setExamination] = useState([]);
   const [selectedExamination, setSelectedExamination] = useState(null);
-  const [questionpapers, setQuestionpaper] = useState([])
+  const [questionpapers, setQuestionpaper] = useState([]);
   const [selectedQuestionpaper, setSelectedQuestionpaper] = useState(null);
   const [isPrint, setPrint] = useState(false);
   const [isDataValid, setIsDataValid] = useState(true);
-  const [dataError, setDataError] = useState('');
+  const [dataError, setDataError] = useState("");
   const [isEdit, setEdit] = useState(false);
   const [editId, setEditId] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
@@ -65,15 +62,13 @@ export default function StaffReports() {
 
   const cancelEdit = () => {
     setEdit(false);
-    Formik.resetForm()
+    Formik.resetForm();
   };
 
   const handlePrint = async () => {
-
     setPrint(true);
 
-    let data = {}
-
+    let data = {};
 
     if (selectedStudent) {
       data.student = selectedStudent._id;
@@ -95,38 +90,29 @@ export default function StaffReports() {
       data.year = selectedYear.value;
     }
 
-    
-    if (user?.role === 'STUDENT') {
-      
-    } else if (user?.role === 'PARENT') {
-      
-        
-        
-      
-      
-
-    } else{
-        if (selectedReport.reportId === "teacher-list-report") {
-          window.open(
+    if (user?.role === "STUDENT") {
+    } else if (user?.role === "PARENT") {
+    } else {
+      if (selectedReport.reportId === "teacher-list-report") {
+        window.open(
           `/school/TeacherListReportPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
-          "_blank"
+          "_blank",
         );
-      }else if (selectedReport.reportId === "employee-list-report") {
-          window.open(
+      } else if (selectedReport.reportId === "employee-list-report") {
+        window.open(
           `/school/EmployeeListReportPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
-          "_blank"
+          "_blank",
+        );
+      } else if (selectedReport.reportId === "missing-attendance-report") {
+        window.open(
+          `/school/MissingAttendanceReportPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
+          "_blank",
         );
       }
     }
 
-
-
-
     setPrint(false);
-
-
   };
-
 
   //   MESSAGE
   const [message, setMessage] = useState("");
@@ -153,70 +139,63 @@ export default function StaffReports() {
     initialValues: initialValues,
     // validationSchema: schoolreportsSchema,
     onSubmit: (values) => {
-
-
       if (!values.reportId) {
-        setDataError('Select the Report Name');
+        setDataError("Select the Report Name");
         setIsDataValid(false);
         return;
       }
 
       if (values.reportId == "other-report") {
-
-
         if (!values.class) {
-          setDataError('Select the class');
+          setDataError("Select the class");
           setIsDataValid(false);
           return;
         }
 
         if (!values.section) {
-          setDataError('Select the Section');
+          setDataError("Select the Section");
           setIsDataValid(false);
           return;
         }
       }
 
-      if (values.reportId == "other-report"
-        
+      if (
+        selectedReport.reportId === "other-report" ||
+        selectedReport.reportId === "missing-attendance-report"
       ) {
         if (!values.fromDate || !values.toDate) {
-          setDataError('Select From Date and To Date');
+          setDataError("Select From Date and To Date");
           setIsDataValid(false);
           return;
         }
 
         if (dayjs(values.fromDate).isAfter(dayjs(values.toDate))) {
-          setDataError('From Date cannot be after To Date');
+          setDataError("From Date cannot be after To Date");
           setIsDataValid(false);
           return;
         }
       }
 
-      if (values.reportId == "other-report"
-        
-      ) {
+      if (values.reportId == "other-report") {
         if (!values.student) {
-          setDataError('Select the Student');
+          setDataError("Select the Student");
           setIsDataValid(false);
           return;
         }
       }
 
-      if (values.reportId == "other-report"
-        
+      if (
+        selectedReport.reportId === "other-report" ||
+        selectedReport.reportId === "missing-attendance-report"
       ) {
         if (!values.year) {
-          setDataError('Select the Year');
+          setDataError("Select the Year");
           setIsDataValid(false);
           return;
         }
       }
 
-
       setIsDataValid(true);
-
-
 
       handlePrint();
     },
@@ -225,81 +204,73 @@ export default function StaffReports() {
   const [month, setMonth] = useState([]);
   const [year, setYear] = useState([]);
 
-
   const fetchReportNames = async () => {
     try {
       const reportsData = [
-      { reportId: "teacher-list-report", reportName: "Teacher-List Report" },
-      { reportId: "employee-list-report", reportName: "Employee-List Report" },
+        { reportId: "teacher-list-report", reportName: "Teacher-List Report" },
+        {
+          reportId: "employee-list-report",
+          reportName: "Employee-List Report",
+        },
+        {
+          reportId: "missing-attendance-report",
+          reportName: "Missing-Attendance Report",
+        },
       ];
-      console.log("Report Names", reportsData)
+      console.log("Report Names", reportsData);
       setReportNames(reportsData);
-
     } catch (error) {
-      console.error('Error fetching Report Names:', error);
+      console.error("Error fetching Report Names:", error);
     }
   };
 
   const fetchClass = async () => {
     try {
       const classData = await axios.get(`${baseUrl}/class/fetch-all`);
-      console.log("class", classData)
+      console.log("class", classData);
       setClasses(classData.data.data);
-
     } catch (error) {
-      console.error('Error fetching classes:', error);
+      console.error("Error fetching classes:", error);
     }
   };
   const fetchSection = async () => {
     try {
       const sectionsData = await axios.get(`${baseUrl}/section/fetch-all`);
-      console.log("sections", sectionsData)
+      console.log("sections", sectionsData);
       setSection(sectionsData.data.data);
-
     } catch (error) {
-      console.error('Error fetching section:', error);
+      console.error("Error fetching section:", error);
     }
   };
 
-
-
-
   const fetchStudents = async () => {
-
     if (!selectedClass?._id) return;
     if (!selectedSection?._id) return;
 
     try {
-      const studentsResponse = await axios.get(`${baseUrl}/student/fetch-with-query`, {
-        params: {
-          student_class: selectedClass?._id,
-          section: selectedSection?._id
-        }
-      }); // Fetch based on class
+      const studentsResponse = await axios.get(
+        `${baseUrl}/student/fetch-with-query`,
+        {
+          params: {
+            student_class: selectedClass?._id,
+            section: selectedSection?._id,
+          },
+        },
+      ); // Fetch based on class
       setStudents(studentsResponse.data.data);
-
     } catch (error) {
-      console.error('Error fetching students or checking attendance:', error);
+      console.error("Error fetching students or checking attendance:", error);
     }
   };
-
 
   useEffect(() => {
     fetchReportNames();
     fetchClass();
     fetchSection();
-
-
   }, [message]);
-
-
-
-
-
 
   useEffect(() => {
     fetchStudents();
-
   }, [selectedClass, selectedSection]);
 
   return (
@@ -312,15 +283,9 @@ export default function StaffReports() {
         />
       )}
 
-
-      <Box 
-      >
-
-
+      <Box>
         <Box component={"div"} sx={{}}>
-          <Paper
-            sx={{ padding: '20px', margin: "10px" }}
-          >
+          <Paper sx={{ padding: "20px", margin: "10px" }}>
             <Typography
               variant="h4"
               sx={{ fontWeight: "800", textAlign: "center" }}
@@ -333,7 +298,6 @@ export default function StaffReports() {
               autoComplete="off"
               onSubmit={Formik.handleSubmit}
             >
-
               {!isDataValid && (
                 <Alert severity="error" sx={{ mt: 2 }}>
                   {dataError}
@@ -344,18 +308,15 @@ export default function StaffReports() {
                 sx={{
                   display: "grid",
                   gridTemplateColumns: {
-                    xs: "1fr",      // mobile
-                    md: "1fr 1fr",  // desktop → 2 columns
+                    xs: "1fr", // mobile
+                    md: "1fr 1fr", // desktop → 2 columns
                   },
                   gap: 2,
                   mt: 2,
                 }}
               >
-
-
                 {/* ReportNames */}
                 <Box>
-
                   <Autocomplete
                     options={reportNames}
                     getOptionLabel={(option) => option.reportName}
@@ -365,10 +326,8 @@ export default function StaffReports() {
 
                       Formik.setFieldValue(
                         "reportId",
-                        newValue ? newValue.reportId : ""
+                        newValue ? newValue.reportId : "",
                       );
-
-
                     }}
                     onBlur={() => Formik.setFieldTouched("reportId", true)}
                     renderInput={(params) => (
@@ -377,24 +336,22 @@ export default function StaffReports() {
                         label="Select Report Name"
                         placeholder="Search report name..."
                         fullWidth
-                        error={Formik.touched.reportId && Boolean(Formik.errors.reportId)}
-                        helperText={Formik.touched.reportId && Formik.errors.reportId}
+                        error={
+                          Formik.touched.reportId &&
+                          Boolean(Formik.errors.reportId)
+                        }
+                        helperText={
+                          Formik.touched.reportId && Formik.errors.reportId
+                        }
                       />
                     )}
                   />
-
-
                 </Box>
 
-
-                
-
                 {/* Class */}
-                {selectedReport && (selectedReport.reportId === "other-report"
-                  
-                ) && (
+                {selectedReport &&
+                  selectedReport.reportId === "other-report" && (
                     <Box>
-
                       <Autocomplete
                         options={classes}
                         getOptionLabel={(option) => option.class_name}
@@ -404,12 +361,8 @@ export default function StaffReports() {
 
                           Formik.setFieldValue(
                             "class",
-                            newValue ? newValue._id : ""
+                            newValue ? newValue._id : "",
                           );
-
-
-
-
                         }}
                         onBlur={() => Formik.setFieldTouched("class", true)}
                         renderInput={(params) => (
@@ -418,20 +371,22 @@ export default function StaffReports() {
                             label="Select Class"
                             placeholder="Search class..."
                             fullWidth
-                            error={Formik.touched.class && Boolean(Formik.errors.class)}
-                            helperText={Formik.touched.class && Formik.errors.class}
+                            error={
+                              Formik.touched.class &&
+                              Boolean(Formik.errors.class)
+                            }
+                            helperText={
+                              Formik.touched.class && Formik.errors.class
+                            }
                           />
                         )}
                       />
-
-
                     </Box>
                   )}
 
                 {/* Section */}
-                {selectedReport && (selectedReport.reportId === "other-report"
-                  
-                ) && (
+                {selectedReport &&
+                  selectedReport.reportId === "other-report" && (
                     <Box>
                       <Autocomplete
                         options={sections}
@@ -441,7 +396,7 @@ export default function StaffReports() {
                           setSelectedSection(newValue);
                           Formik.setFieldValue(
                             "section",
-                            newValue ? newValue._id : ""
+                            newValue ? newValue._id : "",
                           );
                         }}
                         onBlur={() => Formik.setFieldTouched("section", true)}
@@ -451,23 +406,22 @@ export default function StaffReports() {
                             label="Select Section"
                             placeholder="Search section..."
                             fullWidth
-                            error={Formik.touched.section && Boolean(Formik.errors.section)}
-                            helperText={Formik.touched.section && Formik.errors.section}
+                            error={
+                              Formik.touched.section &&
+                              Boolean(Formik.errors.section)
+                            }
+                            helperText={
+                              Formik.touched.section && Formik.errors.section
+                            }
                           />
                         )}
                       />
-
-
                     </Box>
                   )}
 
-
-
-
                 {/* Students */}
-                {selectedReport && (selectedReport.reportId === "other-report"
-                  
-                ) && (
+                {selectedReport &&
+                  selectedReport.reportId === "other-report" && (
                     <Box>
                       <Autocomplete
                         options={students}
@@ -478,9 +432,8 @@ export default function StaffReports() {
 
                           Formik.setFieldValue(
                             "student",
-                            newValue ? newValue._id : ""
+                            newValue ? newValue._id : "",
                           );
-
                         }}
                         onBlur={() => Formik.setFieldTouched("student", true)}
                         renderInput={(params) => (
@@ -489,19 +442,25 @@ export default function StaffReports() {
                             label="Select Student"
                             placeholder="Search student..."
                             fullWidth
-                            error={Formik.touched.student && Boolean(Formik.errors.student)}
-                            helperText={Formik.touched.student && Formik.errors.student}
+                            error={
+                              Formik.touched.student &&
+                              Boolean(Formik.errors.student)
+                            }
+                            helperText={
+                              Formik.touched.student && Formik.errors.student
+                            }
                           />
                         )}
                       />
-
                     </Box>
                   )}
 
                 {/* Academic Year */}
-                {selectedReport && (selectedReport.reportId === "other-report"
-                  || selectedReport.reportId === "progresscard-report"
-                ) && (
+                {selectedReport &&
+                  (selectedReport.reportId === "other-report" ||
+                    selectedReport.reportId === "progresscard-report" ||
+                    selectedReport.reportId ===
+                      "missing-attendance-report") && (
                     <Box>
                       <Autocomplete
                         options={years}
@@ -512,7 +471,7 @@ export default function StaffReports() {
 
                           Formik.setFieldValue(
                             "year",
-                            newValue ? newValue.value : ""
+                            newValue ? newValue.value : "",
                           );
                         }}
                         onBlur={() => Formik.setFieldTouched("year", true)}
@@ -522,8 +481,12 @@ export default function StaffReports() {
                             label="Select Academic Year"
                             placeholder="Search year..."
                             fullWidth
-                            error={Formik.touched.year && Boolean(Formik.errors.year)}
-                            helperText={Formik.touched.year && Formik.errors.year}
+                            error={
+                              Formik.touched.year && Boolean(Formik.errors.year)
+                            }
+                            helperText={
+                              Formik.touched.year && Formik.errors.year
+                            }
                           />
                         )}
                       />
@@ -531,9 +494,10 @@ export default function StaffReports() {
                   )}
 
                 {/* From Date */}
-                {selectedReport && (selectedReport.reportId === "other-report"
-                  
-                ) && (
+                {selectedReport &&
+                  (selectedReport.reportId === "other-report" ||
+                    selectedReport.reportId ===
+                      "missing-attendance-report") && (
                     <Box>
                       <TextField
                         label="From Date"
@@ -545,16 +509,22 @@ export default function StaffReports() {
                           Formik.setFieldValue("fromDate", e.target.value);
                           setFromDate(e.target.value);
                         }}
-                        error={Formik.touched.fromDate && Boolean(Formik.errors.fromDate)}
-                        helperText={Formik.touched.fromDate && Formik.errors.fromDate}
+                        error={
+                          Formik.touched.fromDate &&
+                          Boolean(Formik.errors.fromDate)
+                        }
+                        helperText={
+                          Formik.touched.fromDate && Formik.errors.fromDate
+                        }
                       />
                     </Box>
                   )}
 
                 {/* To Date */}
-                {selectedReport && (selectedReport.reportId === "other-report"
-                 
-                ) && (
+                {selectedReport &&
+                  (selectedReport.reportId === "other-report" ||
+                    selectedReport.reportId ===
+                      "missing-attendance-report") && (
                     <Box>
                       <TextField
                         label="To Date"
@@ -566,17 +536,16 @@ export default function StaffReports() {
                           Formik.setFieldValue("toDate", e.target.value);
                           setToDate(e.target.value);
                         }}
-                        error={Formik.touched.toDate && Boolean(Formik.errors.toDate)}
-                        helperText={Formik.touched.toDate && Formik.errors.toDate}
+                        error={
+                          Formik.touched.toDate && Boolean(Formik.errors.toDate)
+                        }
+                        helperText={
+                          Formik.touched.toDate && Formik.errors.toDate
+                        }
                       />
                     </Box>
                   )}
-
-
-
               </Box>
-
-
 
               <Box sx={{ marginTop: "10px" }} component={"div"}>
                 <Button
@@ -599,10 +568,6 @@ export default function StaffReports() {
             </Box>
           </Paper>
         </Box>
-
-
-
-
       </Box>
     </>
   );

@@ -20,7 +20,7 @@ export default function MissingAttendanceReportPrint() {
   };
 
   // ==========================================
-  // FETCH PURCHASE INVOICE LIST PDF
+  // FETCH Missing Attendance LIST PDF
   // ==========================================
 
   useEffect(() => {
@@ -98,7 +98,7 @@ export default function MissingAttendanceReportPrint() {
         }
       } catch (error) {
         console.error(
-          "Purchase Invoice List PDF Error:",
+          "Missing Attendance List PDF Error:",
           error.response || error,
         );
 
@@ -106,7 +106,7 @@ export default function MissingAttendanceReportPrint() {
           setLoading(false);
           setPdfUrl(null);
           setMessage(
-            error.message || "Unable to generate Purchase Invoice Report.",
+            error.message || "Unable to generate Missing Attendance Report.",
           );
           setType("error");
         }
@@ -133,7 +133,7 @@ export default function MissingAttendanceReportPrint() {
 
     const link = document.createElement("a");
     link.href = pdfUrl;
-    link.download = "PurchaseInvoiceListReport.pdf";
+    link.download = "MissingAttendanceListReport.pdf";
 
     document.body.appendChild(link);
     link.click();
@@ -154,33 +154,31 @@ export default function MissingAttendanceReportPrint() {
       };
 
       const reportResponse = await axios.post(
-        `${baseUrl}/schoolreports/purchaseinvoice-list-print`,
+        `${baseUrl}/schoolreports/missing-attendance-print`,
         {},
         {
           params: paramsRpt,
         },
       );
 
-      console.log("Purchase Invoice Excel Response:", reportResponse.data);
+      console.log("Missing Attendance Excel Response:", reportResponse.data);
 
       const reportData = reportResponse.data?.data;
 
       if (!Array.isArray(reportData) || reportData.length === 0) {
-        setMessage("No Purchase Invoice Data Found.");
+        setMessage("No Missing Attendance Data Found.");
         setType("error");
         return;
       }
 
       // Prepare Excel data.
-      const sheetData = [
-        ["Purchase Invoice Code", "Purchase Invoice Date", "Net Amount"],
-      ];
+      const sheetData = [["Teacher Code", "Teacher Name", "Attendance Count"]];
 
       reportData.forEach((row) => {
         sheetData.push([
-          row?.piCode || "",
-          row?.invoiceDate || "",
-          row?.netAmount || "",
+          row?.code || "",
+          row?.name || "",
+          row?.attendancecount || "",
         ]);
       });
 
@@ -193,14 +191,18 @@ export default function MissingAttendanceReportPrint() {
       // Create workbook.
       const workbook = XLSX.utils.book_new();
 
-      XLSX.utils.book_append_sheet(workbook, worksheet, "PurchaseInvoiceList");
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        "MissingAttendanceList",
+      );
 
       // Download Excel.
       const date = new Date().toISOString().slice(0, 10);
 
-      XLSX.writeFile(workbook, `PurchaseInvoiceList_${date}.xlsx`);
+      XLSX.writeFile(workbook, `MissingAttendanceList_${date}.xlsx`);
     } catch (error) {
-      console.error("Purchase Invoice Excel Error:", error);
+      console.error("Missing Attendance Excel Error:", error);
 
       setMessage(
         error.response?.data?.message ||
@@ -222,7 +224,7 @@ export default function MissingAttendanceReportPrint() {
     return (
       <div className="w-full flex justify-center items-center min-h-[300px]">
         <Typography variant="h6">
-          Generating Purchase Invoice Report...
+          Generating Missing Attendance Report...
         </Typography>
       </div>
     );
@@ -249,7 +251,7 @@ export default function MissingAttendanceReportPrint() {
           {pdfUrl ? (
             <iframe
               src={`${pdfUrl}#zoom=page-width`}
-              title="Purchase Invoice List Report"
+              title="Missing Attendance List Report"
               width="100%"
               height="100%"
               style={{
@@ -259,7 +261,7 @@ export default function MissingAttendanceReportPrint() {
           ) : (
             <div className="w-full h-full flex justify-center items-center">
               <Typography color="error">
-                Purchase Invoice PDF could not be generated.
+                Missing Attendance PDF could not be generated.
               </Typography>
             </div>
           )}

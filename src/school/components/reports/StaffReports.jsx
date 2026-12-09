@@ -108,6 +108,11 @@ export default function StaffReports() {
           `/school/MissingAttendanceReportPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
           "_blank",
         );
+      } else if (selectedReport.reportId === "missing-marks-report") {
+        window.open(
+          `/school/MissingMarksReportPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
+          "_blank",
+        );
       }
     }
 
@@ -161,7 +166,8 @@ export default function StaffReports() {
 
       if (
         selectedReport.reportId === "other-report" ||
-        selectedReport.reportId === "missing-attendance-report"
+        selectedReport.reportId === "missing-attendance-report" ||
+        selectedReport.reportId === "missing-marks-report"
       ) {
         if (!values.fromDate || !values.toDate) {
           setDataError("Select From Date and To Date");
@@ -186,7 +192,8 @@ export default function StaffReports() {
 
       if (
         selectedReport.reportId === "other-report" ||
-        selectedReport.reportId === "missing-attendance-report"
+        selectedReport.reportId === "missing-attendance-report" ||
+        selectedReport.reportId === "missing-marks-report"
       ) {
         if (!values.year) {
           setDataError("Select the Year");
@@ -215,6 +222,10 @@ export default function StaffReports() {
         {
           reportId: "missing-attendance-report",
           reportName: "Missing-Attendance Report",
+        },
+        {
+          reportId: "missing-marks-report",
+          reportName: "Missing-Marks Report",
         },
       ];
       console.log("Report Names", reportsData);
@@ -459,8 +470,8 @@ export default function StaffReports() {
                 {selectedReport &&
                   (selectedReport.reportId === "other-report" ||
                     selectedReport.reportId === "progresscard-report" ||
-                    selectedReport.reportId ===
-                      "missing-attendance-report") && (
+                    selectedReport.reportId === "missing-attendance-report" ||
+                    selectedReport.reportId === "missing-marks-report") && (
                     <Box>
                       <Autocomplete
                         options={years}
@@ -496,8 +507,8 @@ export default function StaffReports() {
                 {/* From Date */}
                 {selectedReport &&
                   (selectedReport.reportId === "other-report" ||
-                    selectedReport.reportId ===
-                      "missing-attendance-report") && (
+                    selectedReport.reportId === "missing-attendance-report" ||
+                    selectedReport.reportId === "missing-marks-report") && (
                     <Box>
                       <TextField
                         label="From Date"
@@ -523,8 +534,8 @@ export default function StaffReports() {
                 {/* To Date */}
                 {selectedReport &&
                   (selectedReport.reportId === "other-report" ||
-                    selectedReport.reportId ===
-                      "missing-attendance-report") && (
+                    selectedReport.reportId === "missing-attendance-report" ||
+                    selectedReport.reportId === "missing-marks-report") && (
                     <Box>
                       <TextField
                         label="To Date"

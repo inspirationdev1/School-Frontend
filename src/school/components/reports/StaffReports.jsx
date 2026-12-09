@@ -35,13 +35,13 @@ export default function StaffReports() {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
-  const [sections, setSection] = useState([]);
+  const [sections, setSections] = useState([]);
   const [selectedSection, setSelectedSection] = useState(null);
   const [teachers, setTeacher] = useState([]);
   const [selectedTeacher, setSelectedTeacher] = useState(null);
-  const [subjects, setSubject] = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [selectedSubject, setSelectedSubject] = useState(null);
-  const [examinations, setExamination] = useState([]);
+  const [examinations, setExaminations] = useState([]);
   const [selectedExamination, setSelectedExamination] = useState(null);
   const [questionpapers, setQuestionpaper] = useState([]);
   const [selectedQuestionpaper, setSelectedQuestionpaper] = useState(null);
@@ -78,6 +78,10 @@ export default function StaffReports() {
     }
     if (selectedSection) {
       data.section = selectedSection._id;
+    }
+
+    if (selectedExamination) {
+      data.examination = selectedExamination._id;
     }
     if (fromDate) {
       data.fromDate = fromDate;
@@ -164,10 +168,17 @@ export default function StaffReports() {
         }
       }
 
+      if (values.reportId == "missing-marks-report") {
+        if (!values.examination) {
+          setDataError("Select the examination");
+          setIsDataValid(false);
+          return;
+        }
+      }
+
       if (
         selectedReport.reportId === "other-report" ||
-        selectedReport.reportId === "missing-attendance-report" ||
-        selectedReport.reportId === "missing-marks-report"
+        selectedReport.reportId === "missing-attendance-report"
       ) {
         if (!values.fromDate || !values.toDate) {
           setDataError("Select From Date and To Date");
@@ -248,9 +259,18 @@ export default function StaffReports() {
     try {
       const sectionsData = await axios.get(`${baseUrl}/section/fetch-all`);
       console.log("sections", sectionsData);
-      setSection(sectionsData.data.data);
+      setSections(sectionsData.data.data);
     } catch (error) {
       console.error("Error fetching section:", error);
+    }
+  };
+  const fetchExaminations = async () => {
+    try {
+      const examinationsData = await axios.get(`${baseUrl}/examination/all`);
+      console.log("examinations", examinationsData);
+      setExaminations(examinationsData.data.data);
+    } catch (error) {
+      console.error("Error fetching examination:", error);
     }
   };
 
@@ -278,6 +298,7 @@ export default function StaffReports() {
     fetchReportNames();
     fetchClass();
     fetchSection();
+    fetchExaminations();
   }, [message]);
 
   useEffect(() => {
@@ -466,6 +487,45 @@ export default function StaffReports() {
                     </Box>
                   )}
 
+                {/* Examinations */}
+                {selectedReport &&
+                  (selectedReport.reportId === "other-report" ||
+                    selectedReport.reportId === "missing-marks-report") && (
+                    <Box>
+                      <Autocomplete
+                        options={examinations}
+                        getOptionLabel={(option) => option.examination_name}
+                        value={selectedExamination}
+                        onChange={(event, newValue) => {
+                          setSelectedExamination(newValue);
+                          Formik.setFieldValue(
+                            "examination",
+                            newValue ? newValue._id : "",
+                          );
+                        }}
+                        onBlur={() =>
+                          Formik.setFieldTouched("examination", true)
+                        }
+                        renderInput={(params) => (
+                          <TextField
+                            {...params}
+                            label="Select Examination"
+                            placeholder="Search examination..."
+                            fullWidth
+                            error={
+                              Formik.touched.examination &&
+                              Boolean(Formik.errors.examination)
+                            }
+                            helperText={
+                              Formik.touched.examination &&
+                              Formik.errors.examination
+                            }
+                          />
+                        )}
+                      />
+                    </Box>
+                  )}
+
                 {/* Academic Year */}
                 {selectedReport &&
                   (selectedReport.reportId === "other-report" ||
@@ -507,8 +567,8 @@ export default function StaffReports() {
                 {/* From Date */}
                 {selectedReport &&
                   (selectedReport.reportId === "other-report" ||
-                    selectedReport.reportId === "missing-attendance-report" ||
-                    selectedReport.reportId === "missing-marks-report") && (
+                    selectedReport.reportId ===
+                      "missing-attendance-report") && (
                     <Box>
                       <TextField
                         label="From Date"
@@ -534,8 +594,8 @@ export default function StaffReports() {
                 {/* To Date */}
                 {selectedReport &&
                   (selectedReport.reportId === "other-report" ||
-                    selectedReport.reportId === "missing-attendance-report" ||
-                    selectedReport.reportId === "missing-marks-report") && (
+                    selectedReport.reportId ===
+                      "missing-attendance-report") && (
                     <Box>
                       <TextField
                         label="To Date"

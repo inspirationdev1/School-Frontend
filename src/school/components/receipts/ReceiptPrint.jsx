@@ -153,7 +153,7 @@ export default function ReceiptPrint() {
 
     // 4️⃣ Create workbook
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Fee-Invoice");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Receipt");
 
     const date = new Date();
     // 5️⃣ Download

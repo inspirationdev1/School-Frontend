@@ -170,15 +170,20 @@ import Itemgroups from "./school/components/itemgroups/Itemgroups";
 import Items from "./school/components/items/Items";
 import Suppliers from "./school/components/supplier/Suppliers";
 import Purchaseinvoices from "./school/components/purchaseinvoices/Purchaseinvoices";
+
 import Openingstocks from "./school/components/openingstocks/Openingstocks";
 import Stockissues from "./school/components/stockissues/Stockissues";
 import Warehouses from "./school/components/warehouses/Warehouses";
 import InventoryReports from "./school/components/reports/InventoryReports";
 import WarehouseListReportPrint from "./school/components/reports/WarehouseListReportPrint";
 import purchaseinvoices from "./school/components/purchaseinvoices/Purchaseinvoices";
+
 import PurchaseInvoiceListReportPrint from "./school/components/reports/PurchaseInvoiceListReportPrint";
 import StockIssueListReportPrint from "./school/components/reports/StockIssueListReportPrint";
 import InventoryBalanceListReportPrint from "./school/components/reports/InventoryBalanceListReportPrint";
+import PurchaseinvoicePrint from "./school/components/purchaseinvoices/PurchaseinvoicePrint";
+import OpeningstockPrint from "./school/components/openingstocks/OpeningstockPrint";
+import StockissuePrint from "./school/components/stockissues/StockissuePrint";
 import MissingAttendanceReportPrint from "./school/components/reports/MissingAttendanceReportPrint";
 import MissingMarksReportPrint from "./school/components/reports/MissingMarksReportPrint";
 
@@ -274,8 +279,14 @@ function App() {
               <Route path="item" element={<Items />} />
               <Route path="supplier" element={<Suppliers />} />
               <Route path="purchaseinvoice" element={<Purchaseinvoices />} />
+              <Route
+                path="purchaseinvoiceprint"
+                element={<PurchaseinvoicePrint />}
+              />
               <Route path="openingstock" element={<Openingstocks />} />
+              <Route path="openingstockprint" element={<OpeningstockPrint />} />
               <Route path="stockissue" element={<Stockissues />} />
+              <Route path="stockissueprint" element={<StockissuePrint />} />
               <Route path="warehouse" element={<Warehouses />} />
               <Route path="inventoryreports" element={<InventoryReports />} />
               <Route

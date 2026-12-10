@@ -28,7 +28,7 @@ import {
 import { baseUrl } from "../../../environment";
 
 // Change this if your registered print route has a different path.
-const PRINT_PATH = "/company/OpeningstockPrint";
+const PRINT_PATH = "/school/OpeningstockPrint";
 
 const emptyRow = () => ({
   item: null,
@@ -454,10 +454,19 @@ export default function Openingstocks() {
   // --------------------------------------------------
 
   const printRecord = (record) => {
-    const printUrl =
-      `${PRINT_PATH}?data=` + encodeURIComponent(JSON.stringify(record));
+    const data = {
+      id: record?._id,
+    };
 
-    window.open(printUrl, "_blank", "noopener,noreferrer");
+    window.open(
+      `/school/OpeningstockPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+    // const printUrl =
+    //   `${PRINT_PATH}?data=` + encodeURIComponent(JSON.stringify(record));
+
+    // window.open(printUrl, "_blank", "noopener,noreferrer");
   };
 
   // --------------------------------------------------

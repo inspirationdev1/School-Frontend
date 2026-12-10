@@ -161,7 +161,7 @@ export default function ExpensePrint() {
 
     // 4️⃣ Create workbook
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Fee-Invoice");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Expense-Print");
 
     const date = new Date();
     // 5️⃣ Download
@@ -200,7 +200,7 @@ export default function ExpensePrint() {
               onClick={() => {
                 const link = document.createElement("a");
                 link.href = pdfUrl;
-                link.download = "Fee-Invoice.pdf";
+                link.download = "Expenses-Print.pdf";
                 link.click();
               }}
               className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300"

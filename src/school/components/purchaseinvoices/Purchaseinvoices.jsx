@@ -214,12 +214,11 @@ export default function Purchaseinvoice() {
     };
 
     window.open(
-      `/company/PurchaseinvoicePrint?data=${encodeURIComponent(JSON.stringify(data))}`,
+      `/school/PurchaseinvoicePrint?data=${encodeURIComponent(JSON.stringify(data))}`,
       "_blank",
     );
 
-    // window.open(`/company/PurchaseinvoicePrint?id=${id}`,
-    //   '_blank');
+    
     setPrint(false);
   };
 

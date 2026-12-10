@@ -641,7 +641,7 @@ export default function Stockissues() {
     const data = { id };
 
     window.open(
-      `/company/StockissuePrint?data=${encodeURIComponent(
+      `/school/StockissuePrint?data=${encodeURIComponent(
         JSON.stringify(data),
       )}`,
       "_blank",

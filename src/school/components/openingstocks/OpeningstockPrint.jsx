@@ -73,7 +73,7 @@ export default function PurchaseinvoicePrint() {
         paramsRpt.requesttype = "PDF";
 
         const response = await axios.post(
-          `${baseUrl}/printreports/print-purchaseinvoice`,
+          `${baseUrl}/printreports/print-openingstock`,
           {}, // body (empty or your params)
           {
             params: paramsRpt, // ✅ query params
@@ -161,7 +161,7 @@ export default function PurchaseinvoicePrint() {
 
     // 4️⃣ Create workbook
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Fee-Invoice");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Opening-Stock");
 
     const date = new Date();
     // 5️⃣ Download
@@ -180,7 +180,7 @@ export default function PurchaseinvoicePrint() {
           message={message}
         />
       )}
-      <div className="max-w-2xl mx-auto my-10">
+      <div className="flex-1 w-full">
         <div className="w-full h-[600px]">
           {pdfUrl ? (
             <iframe
@@ -200,7 +200,7 @@ export default function PurchaseinvoicePrint() {
               onClick={() => {
                 const link = document.createElement("a");
                 link.href = pdfUrl;
-                link.download = "Fee-Invoice.pdf";
+                link.download = "Opening-Stock.pdf";
                 link.click();
               }}
               className="flex items-center bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition duration-300"

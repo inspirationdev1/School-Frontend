@@ -184,6 +184,8 @@ import InventoryBalanceListReportPrint from "./school/components/reports/Invento
 import PurchaseinvoicePrint from "./school/components/purchaseinvoices/PurchaseinvoicePrint";
 import OpeningstockPrint from "./school/components/openingstocks/OpeningstockPrint";
 import StockissuePrint from "./school/components/stockissues/StockissuePrint";
+import MissingAttendanceReportPrint from "./school/components/reports/MissingAttendanceReportPrint";
+import MissingMarksReportPrint from "./school/components/reports/MissingMarksReportPrint";
 
 //******* */
 function App() {
@@ -302,6 +304,14 @@ function App() {
               <Route
                 path="inventorybalancelistreportprint"
                 element={<InventoryBalanceListReportPrint />}
+              />
+              <Route
+                path="missingattendancereportprint"
+                element={<MissingAttendanceReportPrint />}
+              />
+              <Route
+                path="missingmarksreportprint"
+                element={<MissingMarksReportPrint />}
               />
 
               <Route path="numberseq" element={<Numberseqs />} />

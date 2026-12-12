@@ -14,6 +14,7 @@ import {
   Tabs,
   Tab,
   Autocomplete,
+  Checkbox,
 } from "@mui/material";
 import dayjs from "dayjs";
 import { useFormik } from "formik";
@@ -29,6 +30,9 @@ export default function Workingdays() {
   const [isEdit, setEdit] = useState(false);
   const [editId, setEditId] = useState(null);
   const [tab, setTab] = useState(0);
+
+  const [classes, setClasses] = useState([]);
+  const [selectedClasslist, setSelectedClasslist] = useState(null);
 
   const [selectedYear, setSelectedYear] = useState(null);
   const [selectedMonth, setSelectedMonth] = useState(null);
@@ -49,6 +53,14 @@ export default function Workingdays() {
     };
   });
 
+  const fetchClasses = () => {
+    axios
+      .get(`${baseUrl}/class/fetch-all`)
+      .then((resp) => {
+        setClasses(resp.data.data);
+      })
+      .catch(() => console.log("Error in fetching Class"));
+  };
   const handleDelete = (id) => {
     if (confirm("Are you sure you want to delete?")) {
       axios
@@ -74,7 +86,10 @@ export default function Workingdays() {
         Formik.setFieldValue("year", resp.data.data?.year);
         Formik.setFieldValue("work_days", resp.data.data?.work_days);
         Formik.setFieldValue("seq", resp.data.data?.seq);
-
+        Formik.setFieldValue(
+          "class_work_days",
+          resp.data.data?.class_work_days,
+        );
         const matchedYear = years.find((s) => s.value === resp.data.data.year);
         setSelectedYear(matchedYear || null);
 
@@ -84,6 +99,22 @@ export default function Workingdays() {
           (s) => s.value === resp.data.data.month,
         );
         setSelectedMonth(matchedMonth || null);
+
+        const classIdList = resp.data.data?.class ?? [];
+
+        console.log(classIdList);
+
+        // Match API class IDs with classes dropdown options
+        const matchedClasses = classes.filter((cls) =>
+          classIdList.some(
+            (classId) =>
+              cls._id.toString() === (classId?._id || classId).toString(),
+          ),
+        );
+
+        // Bind selected classes to Autocomplete
+        setSelectedClasslist(matchedClasses);
+        console.log("Selected Classes:", matchedClasses);
 
         setEditId(resp.data.data._id);
         setTab(0); // open Create Workingdays tab
@@ -113,12 +144,21 @@ export default function Workingdays() {
     month: "",
     month_name: "",
     work_days: 0,
+    class: [],
+    class_work_days: 0,
     seq: 0,
   };
   const Formik = useFormik({
     initialValues: initialValues,
     validationSchema: workingdaysSchema,
     onSubmit: (values) => {
+      const classIdList = [];
+      for (const item of selectedClasslist) {
+        classIdList.push(item?._id);
+      }
+      console.log(classIdList);
+      values.class = classIdList;
+
       if (isEdit) {
         console.log("edit id", editId);
         axios
@@ -182,6 +222,7 @@ export default function Workingdays() {
     //     });
   };
   useEffect(() => {
+    fetchClasses();
     fetchWorkingdays();
   }, [message, params]);
 
@@ -315,6 +356,54 @@ export default function Workingdays() {
                   )}
                 </Box>
 
+                <Box>
+                  <Autocomplete
+                    multiple
+                    options={classes || []}
+                    value={selectedClasslist || []}
+                    disableCloseOnSelect
+                    limitTags={2}
+                    getOptionLabel={(option) => option?.class_name || ""}
+                    isOptionEqualToValue={(option, value) =>
+                      option?._id === value?._id
+                    }
+                    onChange={(event, newValue) => {
+                      setSelectedClasslist(newValue || []);
+                    }}
+                    renderOption={(props, option, { selected }) => (
+                      <li {...props}>
+                        <Checkbox checked={selected} sx={{ mr: 1 }} />
+                        {option.class_name}
+                      </li>
+                    )}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Select Classes"
+                        placeholder="Search class..."
+                        fullWidth
+                      />
+                    )}
+                  />
+                </Box>
+                <Box>
+                  <TextField
+                    type="number"
+                    fullWidth
+                    label="Class Work Days"
+                    name="class_work_days"
+                    value={Formik.values.class_work_days}
+                    onChange={Formik.handleChange}
+                    onBlur={Formik.handleBlur}
+                  />
+
+                  {Formik.touched.class_work_days &&
+                    Formik.errors.class_work_days && (
+                      <p style={{ color: "red" }}>
+                        {Formik.errors.class_work_days}
+                      </p>
+                    )}
+                </Box>
                 <Box>
                   <TextField
                     type="number"

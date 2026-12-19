@@ -27,7 +27,7 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 const AttendanceTeacher = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
+  const [dataError, setDataError] = useState("");
   const [students, setStudents] = useState([]);
   const [attendanceStatus, setAttendanceStatus] = useState({});
   const [attendanceTaken, setAttendanceTaken] = useState(false);
@@ -127,8 +127,14 @@ const AttendanceTeacher = () => {
 
   // ✅ Submit
   const submitAttendance = async () => {
+    setDataError("");
     try {
       const selectedDate = dayjs(attendanceDate).format("DD-MM-YYYY");
+      const isFutureDate = dayjs(attendanceDate).isAfter(dayjs(), "day");
+      if (isFutureDate) {
+        setDataError(selectedDate + " Future Date is not Allowed ");
+        return;
+      }
 
       const payload = students.map((s) => ({
         studentId: s._id,
@@ -147,6 +153,7 @@ const AttendanceTeacher = () => {
       alert("Attendance submitted successfully");
       setAttendanceTaken(true);
     } catch (err) {
+      setDataError("");
       console.error(err);
     }
   };
@@ -282,6 +289,7 @@ const AttendanceTeacher = () => {
           InputLabelProps={{ shrink: true }}
           value={dayjs(attendanceDate).format("YYYY-MM-DD")}
           onChange={(event) => {
+            setDataError("");
             setAttendanceDate(dayjs(event.target.value));
           }}
           sx={{
@@ -314,6 +322,16 @@ const AttendanceTeacher = () => {
         <>
           {isMobile ? renderMobileView() : renderTableView()}
 
+          {dataError && (
+            <Alert
+              severity="error"
+              sx={{
+                mt: 2,
+              }}
+            >
+              {dataError}
+            </Alert>
+          )}
           {/* Buttons */}
           <Box
             sx={{
@@ -323,11 +341,6 @@ const AttendanceTeacher = () => {
               mt: 3,
             }}
           >
-            {/* {!attendanceTaken && (
-              <Button fullWidth variant="contained" onClick={submitAttendance}>
-                Submit
-              </Button>
-            )} */}
             <Button fullWidth variant="contained" onClick={submitAttendance}>
               Submit
             </Button>

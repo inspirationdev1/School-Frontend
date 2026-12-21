@@ -145,6 +145,7 @@ import CastecertificatePrint from "./school/components/castecertificates/Castece
 
 import Attendees from "./school/components/Attendees/Attendees";
 import Uploaddata from "./school/components/uploaddata/Uploaddata";
+import Deletedata from "./school/components/deletedata/Deletedata";
 import Enquiry from "./school/components/enquiry/Enquiry";
 import EnquiryPrint from "./school/components/enquiry/EnquiryPrint";
 import StudentMarksSubjectwisePrint from "./school/components/reports/StudentMarksSubjectwisePrint";
@@ -321,6 +322,7 @@ function App() {
               <Route path="classsubject" element={<Classsubject />} />
 
               <Route path="uploaddata" element={<Uploaddata />} />
+              <Route path="deletedata" element={<Deletedata />} />
               <Route path="sendwhatsapp" element={<Sendwhatsapp />} />
 
               <Route path="assign-period" element={<AssignPeriod2 />} />

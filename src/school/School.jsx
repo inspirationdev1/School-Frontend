@@ -156,7 +156,6 @@ export default function School() {
         { label: "Stock Issue", link: "/school/stockissue" },
         { label: "Warehouse", link: "/school/warehouse" },
         { label: "Inventory Reports", link: "/school/inventoryreports" },
-        
       ],
     },
     {
@@ -177,6 +176,7 @@ export default function School() {
         { label: "App Settings", link: "/school/appsetting" },
         { label: "General Master", link: "/school/generalmaster" },
         { label: "Upload Data", link: "/school/uploaddata" },
+        { label: "Delete Data", link: "/school/deletedata" },
         { label: "Send Whatsapp", link: "/school/sendwhatsapp" },
         { label: "Working Days", link: "/school/workingdays" },
       ],

@@ -96,6 +96,7 @@ const AttendanceTeacher = () => {
           params: {
             student_class: selectedClass.classId,
             section: selectedSection.sectionId,
+            status: "active",
           },
         },
       );

@@ -187,6 +187,7 @@ import OpeningstockPrint from "./school/components/openingstocks/OpeningstockPri
 import StockissuePrint from "./school/components/stockissues/StockissuePrint";
 import MissingAttendanceReportPrint from "./school/components/reports/MissingAttendanceReportPrint";
 import MissingMarksReportPrint from "./school/components/reports/MissingMarksReportPrint";
+import StudentCountReportPrint from "./school/components/reports/StudentCountReportPrint";
 
 //******* */
 function App() {
@@ -313,6 +314,10 @@ function App() {
               <Route
                 path="missingmarksreportprint"
                 element={<MissingMarksReportPrint />}
+              />
+              <Route
+                path="studentcountreportprint"
+                element={<StudentCountReportPrint />}
               />
 
               <Route path="numberseq" element={<Numberseqs />} />

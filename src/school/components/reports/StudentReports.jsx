@@ -154,6 +154,11 @@ export default function StudentReports() {
           `/school/ParentListReportPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
           "_blank",
         );
+      } else if (selectedReport.reportId === "student-count-report") {
+        window.open(
+          `/school/StudentCountReportPrint?data=${encodeURIComponent(JSON.stringify(data))}`,
+          "_blank",
+        );
       }
     }
 
@@ -207,7 +212,8 @@ export default function StudentReports() {
 
       if (
         values.reportId == "attendance-report" ||
-        values.reportId == "questionpaper-report"
+        values.reportId == "questionpaper-report" ||
+        values.reportId == "attendance-count-report"
       ) {
         if (!values.fromDate || !values.toDate) {
           setDataError("Select From Date and To Date");
@@ -261,6 +267,10 @@ export default function StudentReports() {
         { reportId: "attendance-report", reportName: "Attendance Report" },
         { reportId: "progresscard-report", reportName: "Progress Card" },
         { reportId: "questionpaper-report", reportName: "Exam Schedule" },
+        {
+          reportId: "student-count-report",
+          reportName: "Student-Count Report",
+        },
       ];
       console.log("Report Names", reportsData);
       setReportNames(reportsData);
@@ -398,7 +408,8 @@ export default function StudentReports() {
                   (selectedReport.reportId === "attendance-report" ||
                     selectedReport.reportId === "progresscard-report" ||
                     selectedReport.reportId === "questionpaper-report" ||
-                    selectedReport.reportId === "student-list-report") && (
+                    selectedReport.reportId === "student-list-report" ||
+                    selectedReport.reportId === "student-count-report") && (
                     <Box>
                       <Autocomplete
                         options={classes}
@@ -437,7 +448,8 @@ export default function StudentReports() {
                   (selectedReport.reportId === "attendance-report" ||
                     selectedReport.reportId === "progresscard-report" ||
                     selectedReport.reportId === "questionpaper-report" ||
-                    selectedReport.reportId === "student-list-report") && (
+                    selectedReport.reportId === "student-list-report" ||
+                    selectedReport.reportId === "student-count-report") && (
                     <Box>
                       <Autocomplete
                         options={sections}
@@ -547,7 +559,8 @@ export default function StudentReports() {
                 {/* From Date */}
                 {selectedReport &&
                   (selectedReport.reportId === "attendance-report" ||
-                    selectedReport.reportId === "questionpaper-report") && (
+                    selectedReport.reportId === "questionpaper-report" ||
+                    selectedReport.reportId === "student-count-report") && (
                     <Box>
                       <TextField
                         label="From Date"
@@ -573,7 +586,8 @@ export default function StudentReports() {
                 {/* To Date */}
                 {selectedReport &&
                   (selectedReport.reportId === "attendance-report" ||
-                    selectedReport.reportId === "questionpaper-report") && (
+                    selectedReport.reportId === "questionpaper-report" ||
+                    selectedReport.reportId === "student-count-report") && (
                     <Box>
                       <TextField
                         label="To Date"

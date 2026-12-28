@@ -36,7 +36,6 @@ export default function AttendancePrint() {
       try {
         const attendancePrintResponse = await axios.get(
           `${baseUrl}/attendance/print/${classId}`,
-          { params: { classId: classId, selectedDate: selectedDate } },
           {
             params: {
               classId: classId,
@@ -198,8 +197,7 @@ export default function AttendancePrint() {
     return <Typography>Loading...</Typography>;
   }
   return (
-    <div className="w-full my-10">
-    <div className="max-w-2xl mx-auto my-10">
+    <div className="w-full">
       <div className="w-full h-[500px]">
         <PDFViewer width="100%" height="100%">
           <AttendancePDF />

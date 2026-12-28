@@ -91,7 +91,7 @@ const SchoolDashboard = () => {
       try {
         const studentRes = await axios.get(
           `${baseUrl}/student/fetch-with-query`,
-          { params: {} },
+          { params: {status:"active"} },
         );
         const teacherRes = await axios.get(
           `${baseUrl}/teacher/fetch-with-query`,

@@ -96,6 +96,7 @@ const AttendanceTeacher = () => {
           params: {
             student_class: selectedClass.classId,
             section: selectedSection.sectionId,
+            status: "active",
           },
         },
       );
@@ -162,7 +163,7 @@ const AttendanceTeacher = () => {
     const date = dayjs(attendanceDate).format("DD-MM-YYYY");
 
     window.open(
-      `/teacher/AttendancePrint?classId=${selectedClass.classId}&date=${date}`,
+      `/teacher/AttendancePrint?classId=${selectedClass.classId}&sectionId=${selectedSection.sectionId}&date=${date}`,
       "_blank",
     );
   };

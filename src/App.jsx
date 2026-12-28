@@ -139,6 +139,7 @@ import TeacherScheduleReportPrint from "./teacher/components/periods/TeacherSche
 import Bonafidecertificates from "./school/components/bonafidecertificates/Bonafidecertificates";
 import Transfercertificates from "./school/components/transfercertificates/Transfercertificates";
 import Castecertificates from "./school/components/castecertificates/Castecertificates";
+import Promotestudents from "./school/components/promotestudents/Promotestudents";
 import BonafidecertificatePrint from "./school/components/bonafidecertificates/BonafidecertificatePrint";
 import TransfercertificatePrint from "./school/components/transfercertificates/TransfercertificatePrint";
 import CastecertificatePrint from "./school/components/castecertificates/CastecertificatePrint";
@@ -260,6 +261,7 @@ function App() {
                 path="castecertificateprint"
                 element={<CastecertificatePrint />}
               />
+              <Route path="promotestudent" element={<Promotestudents />} />
               <Route path="enquiry" element={<Enquiry />} />
               <Route path="enquiryprint" element={<EnquiryPrint />} />
 

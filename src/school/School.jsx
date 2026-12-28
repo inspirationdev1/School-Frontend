@@ -95,6 +95,7 @@ export default function School() {
         { label: "Transfer Cert", link: "/school/transfercertificate" },
         { label: "Caste Cert", link: "/school/castecertificate" },
         { label: "Enquiry form", link: "/school/enquiry" },
+        { label: "Promote Students", link: "/school/promotestudent" },
         { label: "Reports", link: "/school/studentreports" },
       ],
     },

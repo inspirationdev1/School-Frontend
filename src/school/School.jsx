@@ -94,6 +94,7 @@ export default function School() {
         { label: "Bonafide Cert", link: "/school/bonafidecertificate" },
         { label: "Transfer Cert", link: "/school/transfercertificate" },
         { label: "Caste Cert", link: "/school/castecertificate" },
+        { label: "Progress Card Remarks", link: "/school/progresscards" },
         { label: "Enquiry form", link: "/school/enquiry" },
         { label: "Reports", link: "/school/studentreports" },
       ],

@@ -74,6 +74,11 @@ export default function Teacher() {
       icon: RecentActorsIcon,
     },
     { link: "/teacher/marksheet", label: "Marksheets", icon: RecentActorsIcon },
+    {
+      link: "/teacher/progresscards",
+      label: "Progress Card Remarks",
+      icon: RecentActorsIcon,
+    },
     { link: "/teacher/teacherreports", label: "Reports", icon: ExplicitIcon },
     { link: "/teacher/notice", label: "Notice", icon: CircleNotificationsIcon },
     { link: "/logout", label: "Logout", icon: LogoutIcon },

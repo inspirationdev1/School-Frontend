@@ -140,6 +140,7 @@ import Bonafidecertificates from "./school/components/bonafidecertificates/Bonaf
 import Transfercertificates from "./school/components/transfercertificates/Transfercertificates";
 import Castecertificates from "./school/components/castecertificates/Castecertificates";
 import Progresscards from "./school/components/progresscards/Progresscards";
+import Promotestudents from "./school/components/promotestudents/Promotestudents";
 import BonafidecertificatePrint from "./school/components/bonafidecertificates/BonafidecertificatePrint";
 import TransfercertificatePrint from "./school/components/transfercertificates/TransfercertificatePrint";
 import CastecertificatePrint from "./school/components/castecertificates/CastecertificatePrint";
@@ -268,6 +269,7 @@ function App() {
                 element={<ProgresscardsPrint />}
               />
 
+              <Route path="promotestudent" element={<Promotestudents />} />
               <Route path="enquiry" element={<Enquiry />} />
               <Route path="enquiryprint" element={<EnquiryPrint />} />
 

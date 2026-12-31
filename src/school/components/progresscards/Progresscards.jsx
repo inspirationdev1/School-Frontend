@@ -691,9 +691,6 @@ export default function Progresscards() {
                       // Reset section
                       setSelectedSection(null);
 
-                      // Reset examination
-                      setSelectedExamination(null);
-
                       // Reset student
                       setSelectedStudent(null);
 

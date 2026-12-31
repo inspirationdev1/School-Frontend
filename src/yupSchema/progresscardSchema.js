@@ -10,6 +10,6 @@ export const progresscardSchema = yup.object({
   class: yup.string().required("Class  is  required."),
   section: yup.string().required("Section  is  required."),
   examination: yup.string().required("Examination is  required."),
-  // student: yup.string().required("Student  is  required."),
+  student: yup.string().required("Student  is  required."),
   year: yup.string().required("Year is required"),
 });
